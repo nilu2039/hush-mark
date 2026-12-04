@@ -27,34 +27,17 @@ services:
       timeout: 10s
       start_period: 30s
       retries: 3
+    # No published ports: the shared Caddy (~/proxy on the VPS) reaches `hushmark-api:8000` over `web`.
+    networks:
+      default:
+      web:
+        aliases: [hushmark-api]
     logging:
       driver: local
       options:
         max-size: 10m
         max-file: "3"
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      API_DOMAIN: ${API_DOMAIN:-hush-mark-api.nilanjan.xyz}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      api:
-        condition: service_healthy
-    mem_limit: 256m
-    logging:
-      driver: local
-      options:
-        max-size: 10m
-        max-file: "3"
-
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  web:
+    external: true

@@ -19,12 +19,13 @@ For client implementation, see the [frontend integration guide](docs/frontend-in
 
 ## Frontend on Vercel, API on the VPS
 
-For Docker Compose, Caddy HTTPS, and the clone-and-run VPS workflow, follow the
+For Docker Compose, HTTPS through the shared Caddy, and the clone-and-run VPS workflow, follow the
 [production deployment guide](deploy/README.md).
 
 Compose runs a non-root API container with no published API port, runtime-only
-credentials, bounded logs, and a read-only filesystem. Caddy publishes ports 80
-and 443 and retains its certificates in Docker volumes. Compose enables a limit
+credentials, bounded logs, and a read-only filesystem. A Caddy reverse proxy
+shared by every app on the VPS publishes ports 80 and 443, holds the certificates
+and reaches the API over the external `web` Docker network. Compose enables a limit
 of 10 API POST requests per client IP per 60-second window. Preflights and health
 checks do not consume that quota. HTTP 429 responses retain the safe error shape
 and include `Retry-After`.
